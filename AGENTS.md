@@ -1,12 +1,9 @@
 # AGENTS.md: le regole di `Roccobot/ABP`
 
 > **Cos'è questo file.** Quello che ogni agente legge all'avvio in questo repo: Codex lo legge
-> da sé, Claude Code lo importa da `CLAUDE.md`. Contiene due blocchi: il
-> **nucleo universale**, copiato da `rules/Core.md` di `Roccobot/tools` e da modificare solo là,
-> e il **nucleo del repo**, cioè le sue regole in una riga col rimando a `Rules.md`, che ne dà il
-> testo completo e il perché.
-> ⚠️ **`Rules.md` non si carica da sé, su nessuna piattaforma** (dal 2026-10-10): si legge per
-> intero prima di lavorare su una cosa di cui parla, e le righe qui sotto dicono in quale sezione.
+> da sé, Claude Code lo importa da `CLAUDE.md`. Il blocco fra `core:begin` e `core:end` è il
+> nucleo universale, copiato da `rules/Core.md` di `Roccobot/tools`; sotto c'è la parte di questo
+> repo.
 
 <!-- core:begin (generated from rules/Core.md: edit there, never here) -->
 
@@ -103,77 +100,17 @@ Un file più specifico vince **dove parla**, e il suo silenzio non è una deroga
 
 ## 🧭 Il nucleo di `ABP`
 
-- **Che cos'è**: 'Roccobot ABP' (per l'utente anche 'Regole AdBlock' o 'Regole Adguard'), le
-  liste di filtri AdBlock/AdGuard del repo `Roccobot/ABP`, servite da GitHub Pages all'indirizzo
-  `https://roccobot.github.io/ABP/`. È un progetto distinto da 'I Grandi di Arda'. `Rules.md` ha
-  una sezione sola, quindi i rimandi qui sotto nominano la sua **voce**.
-- **Due file alla radice del repo**: `RoccobotFilters.txt` è la lista di **blocco**,
-  `RoccobotWhitelist.txt` quella delle **eccezioni** (`@@||...`). 'Aggiungi alle regole di blocco'
-  va nel primo, 'aggiungi un'eccezione' o 'metti in whitelist' nel secondo (`Rules.md`, voce 'Due
-  file, due scopi'). I sinonimi delle due liste vivono in `Roccobot.md` § '📦 Terminologia e
-  convenzioni di scambio file'.
-- **Ramo principale `main`**, e ci si lavora direttamente.
-- **Versione: niente SlimVer, una data per lista**. Ogni file contiene in testa
-  `! Last updated: AAAA-MM-GG`, che è la sua fonte unica e si aggiorna a ogni commit che ne tocca
-  il contenuto (`Rules.md`, voce 'Versione').
-- **Verifica di pubblicazione**: dopo il push si legge l'header `! Last updated:` della lista
-  pubblicata (`https://roccobot.github.io/ABP/RoccobotFilters.txt` o
-  `https://roccobot.github.io/ABP/RoccobotWhitelist.txt`) e lo si confronta con quello del commit
-  (`Rules.md` dell'hub § '🌿 Branch, allineamento e push').
-- **Schema delle eccezioni**, la cui fonte è la legenda in testa a `RoccobotWhitelist.txt`: ogni
-  eccezione attiva ha `$important`; banche, pagamenti, finanza, assicurazioni e PA/identità
-  hanno in più la riga `$document,important`; i widget di pagamento o di verifica in iframe
-  (Stripe e simili) usano `$document,subdocument,important` (`Rules.md`, voce 'Schema delle
-  eccezioni').
-- **`@@||dominio^$important` copre già tutti i sottodomini e tutti i percorsi**: chi chiede di
-  whitelistare 'anche i sottodomini' chiede ciò che c'è già. L'unica aggiunta utile è la riga
-  `$document,important`, che disattiva cosmetiche e scriptlet (`Rules.md`, voce su `digicert.com`).
-- **Tre livelli di blocco, e servono tutti**: le voci nude (`dominio.tld`) sono regole DNS, cioè
-  quello che gira sul telefono; le `||dominio^` agiscono nel filtraggio di contenuto, dove c'è un
-  blocker nel browser; le cosmetiche `##` esistono solo lì. Una pubblicità coperta dalle sole
-  cosmetiche resta visibile sul telefono, e una coperta dal solo blocco di rete lascia in pagina
-  lo spazio vuoto del contenitore, che va nascosto con una cosmetica (`Rules.md`, voci su
-  Jerkmate e su ANSA).
-- **Una cosmetica si aggancia a ciò che non cambia**: la relazione fra elementi
-  (`p:has(+ iframe[...])`), un parametro dell'URL, un `data-testid`; mai le classi hashate, che
-  cambiano a ogni build. Il livello del contenitore si misura risalendo dal DOM reale, perché un
-  livello più su porta via anche i risultati; il CSS puro vale anche nei blocker che non
-  conoscono ExtCSS (`Rules.md`, voci su Jerkmate e su Qwant).
-- **Facebook, sidebar destra**: si riconosce per contenuto (il titolo esatto 'Contatti'), perché
-  anche la colonna dei commenti del visualizzatore foto è un `complementary`. ⚠️ Quel
-  visualizzatore ha due strutture (aperto dal feed è dentro un `dialog`, dopo un ricaricamento è
-  una pagina `/photo/` senza dialog): una modifica si prova con **entrambe** le aperture
-  (`Rules.md`, voce su Facebook).
-- **Come si prova una modifica**: un refresh del browser non riscarica le liste, e l'aggiornamento
-  manuale dei filtri si può chiedere una volta all'ora. La prova si fa nelle regole personalizzate
-  di AdGuard, con **due** righe: l'eccezione `dominio#@#<selettore vecchio>`, che disattiva la
-  regola ancora in vigore nella lista scaricata, e poi la regola nuova (`Rules.md`, voce su
-  Facebook).
-- **`ERR_CONNECTION_RESET` su un sito solo, o le sole immagini che mancano**: prima delle liste si
-  guarda la protezione anti-typosquatting del profilo AdGuard DNS, che riscrive la risposta con un
-  IP di AdGuard. Se a somigliare a un marchio noto è il server delle immagini (`sbito.it` per
-  `subito.it`), la pagina si carica e mancano le foto. La
-  firma è 'MODIFICATO' con `NOERROR` nel registro delle query; il rimedio è 'Sblocca dominio' nel
-  registro, perché un'eccezione `@@` agisce sul contenuto e non sulla risposta DNS. Lo sblocco
-  scrive una regola utente del server, che agisce solo con le regole utente attive: se non ha
-  effetto si guarda quell'interruttore, non le cache (`Rules.md`, voce su `ERR_CONNECTION_RESET`).
-- **Brave: si blocca ciò che è opzionale, mai ciò che serve al funzionamento del browser**.
-  Restano liberi `go-updater`, `componentupdater`, `brave-core-ext.s3`, `crlsets`,
-  `safebrowsing`, `variations` e `sync-v2`, che ha anche la sua eccezione. ⚠️ Bloccare
-  `brave-core-ext.s3.brave.com` o `componentupdater` ferma gli aggiornamenti dei componenti,
-  filtri compresi, con un sintomo che arriva settimane dopo. Dopo ogni aggiunta in quest'area si
-  rifà la verifica con uno script, voci nude comprese, perché sono sottostringhe (`Rules.md`,
-  voce su Brave).
-- **Le autorità di certificazione restano libere**: da lì passano OCSP, CRL e certificati
-  intermedi, e bloccarle fa fallire la validazione dei certificati con un errore di connessione
-  non sicura. L'eccezione vale come presidio contro le liste di terzi (`Rules.md`, voce su
-  `digicert.com`).
-- **Una pubblicità vista da mobile non si toglie con uno userscript**: il browser mobile in uso
-  non ne esegue, e ogni userscript ha uno scopo suo (`Rules.md`, voci su Jerkmate e su Qwant).
-- ⚠️ **Qwant non si misura dal container**: risponde `403` a ogni ricerca e la regione è Stati
-  Uniti, quindi nessun annuncio arriva; la conferma di una regola su Qwant la dà il telefono
-  (`Rules.md`, voce sulla card dell'inserzionista).
-- **Scelte dell'utente, da concordare prima di cambiarle**: la whitelist totale di `workers.dev`
-  e `pages.dev` (domini condivisi, restringibile ai sottodomini `roccobot-b90`), `variations.brave.com`
-  libero, il promo ANSA 'Abbonati' nascosto. Toccarle è una decisione, non una correzione
-  (`Rules.md`, voci su Cloudflare, Brave e ANSA).
+- **Che cos'è**: 'Roccobot ABP', le liste di filtri AdBlock e AdGuard; repo `Roccobot/ABP`, ramo
+  principale `main`, pubblicate su <https://roccobot.github.io/ABP/>. `RoccobotFilters.txt` è la
+  lista di blocco, `RoccobotWhitelist.txt` quella delle eccezioni.
+- **Prima di lavorare**: `memory_context` con `project` = `abp`, poi la nota
+  `regole-di-progetto/abp/rules.md` di One AI Memory; `Rules.md` di questo repo ne elenca i titoli.
+- **`! Last updated: AAAA-MM-GG` in testa a ogni lista si aggiorna a ogni commit che ne tocca il
+  contenuto**, perché è la sua versione (`Rules.md` § '🛡️ Che cos'è, versione e pubblicazione').
+- **I domini che tengono in piedi i browser (aggiornamenti dei componenti di Brave,
+  sincronizzazione) e le autorità di certificazione non si bloccano mai**
+  (`Rules.md` § '✅ Eccezioni e domini che restano liberi').
+- **Le scelte del titolare non si correggono senza chiederglielo**
+  (`Rules.md` § '⚖️ Scelte del titolare').
+- **Sonda di pubblicazione**: l'intestazione `! Last updated:` della lista pubblicata coincide con
+  quella del commit.
