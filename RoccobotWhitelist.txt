@@ -1,5 +1,5 @@
 ! Title: Roccobot Whitelist
-! Last updated: 2026-11-20
+! Last updated: 2026-12-20
 
 ! ── Schema delle eccezioni ──
 ! $important                       : l'eccezione vince anche sui blocchi $important.
@@ -187,6 +187,12 @@
 @@||paddle.com^$document,subdocument,important
 @@||pagonlinesanita.it^$important
 @@||pagonlinesanita.it^$document,important
+! PagoPA: il pagamento dei tributi e dei servizi pubblici passa da checkout.pagopa.it,
+! che non è sotto gov.it e quindi non è coperto dalla sua eccezione. Il pagamento con
+! carta prosegue su xpay.nexigroup.com, già coperto da nexigroup.com (misurato sulla
+! pagina il 2026-12-20). Pagamenti, quindi la forma dei widget in iframe.
+@@||pagopa.it^$important
+@@||pagopa.it^$document,subdocument,important
 @@||pastetoday.com^$important
 @@||patreonusercontent.com^$important
 @@||pay.google.com^$important
@@ -421,6 +427,7 @@
 @@||onfido.com^$removeparam
 @@||paddle.com^$removeparam
 @@||pagonlinesanita.it^$removeparam
+@@||pagopa.it^$removeparam
 @@||patreon.com^$removeparam
 @@||pay.google.com^$removeparam
 @@||paykickstart.com^$removeparam
